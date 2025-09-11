@@ -25,15 +25,21 @@ const Login = () => {
     }
     
     setLoading(true);
-    // Simulate API call
-    setTimeout(() => {
-      setOtpSent(true);
-      setLoading(false);
-      toast({
-        title: "OTP Sent",
-        description: "Check your phone for the verification code",
+    try {
+      const base = import.meta.env.VITE_API_BASE_URL || "http://localhost:4000";
+      const res = await fetch(`${base}/api/auth/otp`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: phoneNumber })
       });
-    }, 1500);
+      if (!res.ok) throw new Error("Failed to send OTP");
+      setOtpSent(true);
+      toast({ title: "OTP Sent", description: "Check your phone for the verification code" });
+    } catch (e: any) {
+      toast({ title: "Error", description: e?.message || "Could not send OTP", variant: "destructive" });
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleVerifyOtp = async () => {
@@ -47,15 +53,23 @@ const Login = () => {
     }
 
     setLoading(true);
-    // Simulate verification
-    setTimeout(() => {
-      setLoading(false);
-      toast({
-        title: "Login Successful",
-        description: "Welcome to the Health Monitoring System",
+    try {
+      const base = import.meta.env.VITE_API_BASE_URL || "http://localhost:4000";
+      const res = await fetch(`${base}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: phoneNumber, otp })
       });
+      if (!res.ok) throw new Error("Invalid OTP");
+      const data = await res.json();
+      localStorage.setItem("auth_token", data.token);
+      toast({ title: "Login Successful", description: "Welcome to the Health Monitoring System" });
       navigate("/health-reporting");
-    }, 1500);
+    } catch (e: any) {
+      toast({ title: "Login Failed", description: e?.message || "Invalid OTP", variant: "destructive" });
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

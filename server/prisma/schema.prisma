@@ -1,0 +1,96 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  name      String?
+  phone     String   @unique
+  email     String?  @unique
+  role      Role     @default(VILLAGER)
+  // auth
+  otpHash   String?
+  otpExpiry DateTime?
+  sessions  Session[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  token     String   @unique
+  expiresAt DateTime
+}
+
+enum Role {
+  VILLAGER
+  WORKER
+  ADMIN
+}
+
+model Alert {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  disease   String
+  message   String
+  area      String
+  severity  String
+  createdBy String?
+}
+
+model CaseReport {
+  id          String   @id @default(cuid())
+  createdAt   DateTime @default(now())
+  patientName String
+  age         Int
+  symptoms    String
+  temperature Float?
+  reporterId  String?
+}
+
+model WaterQuality {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  ph        Float
+  turbidity Float
+  bacteria  String
+  location  String
+  sourceId  String?
+}
+
+model WaterSource {
+  id        String   @id @default(cuid())
+  name      String
+  lat       Float
+  lng       Float
+  status    String   @default("safe")
+  notes     String?
+}
+
+model HealthCenter {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String?
+  type      String
+  lat       Float?
+  lng       Float?
+}
+
+model SensorReading {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  sourceId  String
+  ph        Float?
+  turbidity Float?
+  chlorine  Float?
+}
+
+
